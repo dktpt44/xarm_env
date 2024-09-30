@@ -166,9 +166,8 @@ class RobotEnv:
       self.arm_right.set_mode_state(2,0)
 
     # self.arm_left.set_teach_sensitivity(1)
-
-    if self.arm_right is not None:
-      self.arm_right.set_teach_sensitivity(1)
+    # if self.arm_right is not None:
+    #   self.arm_right.set_teach_sensitivity(1)
     print("Recording started ...")
     actions = []
 
