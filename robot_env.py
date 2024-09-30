@@ -34,6 +34,9 @@ class RobotEnv:
         print("Error: Invalid arm type")
         sys.exit(1)
       self.arm_left.initialize()
+    else:
+      print("Error: No arm details provided")
+      sys.exit(1)
 
     # initialize second arm
     if arm_two_details is not None:
@@ -71,10 +74,12 @@ class RobotEnv:
         self.arm_left.open_gripper()
 
       elif key == 'j':
-        self.arm_right.close_gripper()
+        if self.arm_right is not None:
+          self.arm_right.close_gripper()
 
       elif key == 'l':
-        self.arm_right.open_gripper()
+        if self.arm_right is not None:
+          self.arm_right.open_gripper()
 
       else:
           print("Invalid key")
@@ -110,14 +115,23 @@ class RobotEnv:
   # function to get qpos
   def get_qpos(self):
     lfJ = self.arm_left.num_joints
-    rtJ = self.arm_right.num_joints
     la_raw = self.arm_left.get_joint_angles()
     la = la_raw[:lfJ]
-    ra_raw = self.arm_right.get_joint_angles()
-    ra = ra_raw[:rtJ]
+
+    rtJ = None
+    if self.arm_right is not None:
+      rtJ = self.arm_right.num_joints
+      ra_raw = self.arm_right.get_joint_angles()
+      ra = ra_raw[:rtJ]
+      rg = [self.arm_right.get_gripper_position()]
     lg = [self.arm_left.get_gripper_position()]
-    rg= [self.arm_right.get_gripper_position()]
-    return np.concatenate([la, lg, ra, rg])
+
+    retVal = None
+    if rtJ is None:
+      retVal = np.concatenate([la, lg])
+    else:
+      retVal = np.concatenate([la, lg, ra, rg])
+    return retVal
   
   # function to get images from the cameras
   def get_images(self):
@@ -138,42 +152,70 @@ class RobotEnv:
   # function that records the trajectory of both arms for replaying 
   def record_episode(self, episode_len):
     self.arm_left.arm.motion_enable(True)
+    if self.arm_right is not None:
+      self.arm_right.arm.motion_enable(True)
+
     self.arm_left.set_mode_state(0, 0)
-    self.arm_right.set_mode_state(0,0)
+
+    if self.arm_right is not None:
+      self.arm_right.set_mode_state(0,0)
+
     self.arm_left.set_mode_state(2,0)
-    self.arm_right.set_mode_state(2,0)
+
+    if self.arm_right is not None:
+      self.arm_right.set_mode_state(2,0)
+
+    # self.arm_left.set_teach_sensitivity(1)
+
+    if self.arm_right is not None:
+      self.arm_right.set_teach_sensitivity(1)
     print("Recording started ...")
     actions = []
 
     for t in tqdm(range(episode_len)):
       lfJ = self.arm_left.num_joints
-      rtJ = self.arm_right.num_joints
-      action = np.zeros(lfJ + rtJ + 2) # 6 joints left, 7 joints right, 2 grippers
+      rtJ = 0
+      numGrips = 1
+
+      if self.arm_right is not None:
+        rtJ = self.arm_right.num_joints
+        numGrips = 2
+
+      action = np.zeros(lfJ + rtJ + numGrips) # 6 joints left, 7 joints right, 2 grippers
       action[:lfJ] = self.arm_left.get_joint_angles()
       action[lfJ] = self.arm_left.get_gripper_position()
-      action[lfJ+1:lfJ+rtJ+1] = self.arm_right.get_joint_angles()
-      action[-1] = self.arm_right.get_gripper_position()
+
+      if self.arm_right is not None:
+        action[lfJ+1:lfJ+rtJ+1] = self.arm_right.get_joint_angles()
+        action[-1] = self.arm_right.get_gripper_position()
       time.sleep(0.05)
       actions.append(action)
     
     self.arm_left.set_mode_state(0,0)
-    self.arm_right.set_mode_state(0,0)
+
+    if self.arm_right is not None:
+      self.arm_right.set_mode_state(0,0)
     print("Joints record number: ", len(actions))
     return actions
 
   def replay_episode(self, actions):
     self.arm_left.set_mode_state(6,0)
-    self.arm_right.set_mode_state(6,0)
+    if self.arm_right is not None:
+      self.arm_right.set_mode_state(6,0)
     print("Playing back the recorded trajectory ...")
 
     obs = []
     for action in actions:
       lfJ = self.arm_left.num_joints
-      rtJ = self.arm_right.num_joints
-      self.arm_left.set_joint_angles(action[:lfJ], 50)
-      self.arm_right.set_joint_angles(action[lfJ+1:lfJ+rtJ+1], 50)
+      rtJ = 0
+      if self.arm_right is not None:
+        rtJ = self.arm_right.num_joints
+      self.arm_left.set_joint_angles(action[:lfJ], 25)
+      if self.arm_right is not None:
+        self.arm_right.set_joint_angles(action[lfJ+1:lfJ+rtJ+1], 25)
       self.arm_left.set_gripper_position(action[lfJ])
-      self.arm_right.set_gripper_position(action[-1])
+      if self.arm_right is not None:
+        self.arm_right.set_gripper_position(action[-1])
       time.sleep(0.05)
       obs.append(self.get_observation())
     return obs

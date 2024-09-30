@@ -112,6 +112,16 @@ class UfactoryXarm:
         if(retCode != 0):
             print("Error: something went wrong while setting joint angles. Code: ", retCode)
         return retCode
+    
+    # set teach sensitivity
+    def set_teach_sensitivity(self, sensitivity):
+        if self.arm is None:
+            print("Error: Cannot set teach sensitivity. Arm not connected!")
+            return
+        retCode = self.arm.set_teach_sensitivity(sensitivity)
+        if(retCode != 0):
+            print("Error: something went wrong while setting teach sensitivity. Code: ", retCode)
+        return retCode
 
     # get end effector pose
     def get_gripper_position(self):
@@ -130,9 +140,13 @@ class UfactoryXarm:
     def set_gripper_position(self, pose, speed=5000):
         #unnormalize pose
         pose = pose * (self.gripper_limit[1] - self.gripper_limit[0]) + self.gripper_limit[0]
-        if pose < self.gripper_limit[0] or pose > self.gripper_limit[1]:
-            print("Error: Pose out of limits!")
-            return
+        if pose < self.gripper_limit[0]:
+            print(f"Warn: Pose {pose} out of limits. Setting to {self.gripper_limit[0]}")
+            pose = self.gripper_limit[0]
+        elif pose > self.gripper_limit[1]:
+            print(f"Warn: Pose {pose} out of limits. Setting to {self.gripper_limit[1]}")
+            pose = self.gripper_limit[1]
+
         if self.arm is None:
             print("Error: Cannot set end effector pose. Arm not connected!")
             return

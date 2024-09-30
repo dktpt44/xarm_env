@@ -9,7 +9,13 @@ from robot_env import RobotEnv
 # import subprocess
 
 one_ep_len = 100
-camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front']
+camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
+
+# camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
+
+action_space = 8
+
+# action_space = 15 # for bimanual
 
 def check_dir(dir):
   if not os.path.exists(dir):
@@ -18,6 +24,7 @@ def check_dir(dir):
   else:
     files = os.listdir(dir)
     n_files = len(files)
+    print(f"Found {n_files} episodes in {dir}.")
     return n_files
 
 def main(args):
@@ -29,11 +36,17 @@ def main(args):
   n_episodes = args['record_n_episodes']
   print(f"Recording {n_episodes} episodes, storing in: {user_dir} starting from episode: {curr_episode_index}.")
 
+  # env = RobotEnv(
+  #    {'ip':"192.168.1.202",'type':'ArmEightFifty', 'dof': 6, 'name':'Xarm850'}, 
+  #    {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
+  #    [{'name':'cam_left', 'id': 4},{'name':'cam_right', 'id': 18},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}]
+  #    )
+
   env = RobotEnv(
-     {'ip':"192.168.1.202",'type':'ArmEightFifty', 'dof': 6, 'name':'Xarm850'}, 
      {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
-     [{'name':'cam_left', 'id': 4},{'name':'cam_right', 'id': 18},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}]
-     )
+     None,
+     [{'name':'cam_left', 'id': 18},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}]
+     ) # for single arm
   
   print("\nPress enter to move arm to home position.", end=" ")
   inKey = input()
@@ -50,7 +63,7 @@ def main(args):
     env.testArm()
 
   while (n_episodes + epi_start_index) > curr_episode_index:
-    print(f"\nPress enter to record trajectory: {curr_episode_index}, ({curr_episode_index - epi_start_index +1}/{n_episodes})", end=" ")
+    print(f"\nPress enter to record episode index: {curr_episode_index}, ({curr_episode_index - epi_start_index +1}/{n_episodes})", end=" ")
 
     inKey = input()
     print("Please wait...")
@@ -61,6 +74,7 @@ def main(args):
 
     first_obs = env.reset()
     results_obs = env.replay_episode(actions)
+
     all_obs = [first_obs]
     all_obs.extend(results_obs)
 
@@ -91,8 +105,8 @@ def main(args):
           image = obs.create_group('images')
           for cam_name in camera_names:
             _ = image.create_dataset(cam_name, (one_ep_len, 480, 640, 3), dtype='uint8', chunks=(1, 480, 640, 3))
-          _ = obs.create_dataset('qpos', (one_ep_len, 15))
-          _ = f.create_dataset('action', (one_ep_len, 15))
+          _ = obs.create_dataset('qpos', (one_ep_len, action_space))
+          _ = f.create_dataset('action', (one_ep_len, action_space))
 
           for name, array in data_dict.items():
             f[name][...] = array
