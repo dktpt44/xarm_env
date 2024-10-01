@@ -28,11 +28,12 @@ def load_hdf5(dataset_dir, dataset_name):
 def main(args):
     dataset_dir = args['dataset_dir']
     episode_idx = args['episode_idx']
+    frequency_update = args['frequency_update']
     dataset_name = f'episode_{episode_idx}'
 
     qpos, action, image_dict = load_hdf5(dataset_dir, dataset_name)
 
-    save_videos(image_dict, 0.05, video_path=os.path.join('output/'+dataset_dir, dataset_name + '_video.mp4'))
+    save_videos(image_dict, frequency_update, video_path=os.path.join('output/'+dataset_dir, dataset_name + '_video.mp4'))
 
     visualize_joints(qpos, action, plot_path=os.path.join('output/'+dataset_dir, dataset_name + '_qpos.png'))
 
@@ -151,6 +152,7 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     parser.add_argument('--dataset_dir', action='store', type=str, help='Dataset dir.', required=True)
     parser.add_argument('--episode_idx', action='store', type=int, help='Episode index.', required=True)
+    parser.add_argument('--frequency_update', action='store', type=float, help='Frequency of update.', default=0.1)
     main(vars(parser.parse_args()))
 
 

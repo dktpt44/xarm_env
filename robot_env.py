@@ -18,9 +18,10 @@ e = IPython.embed
 random.seed(42)
 
 class RobotEnv:
-  def __init__(self, arm_one_details, arm_two_details: None, camera: None):
+  def __init__(self, arm_one_details, arm_two_details: None, camera: None, frequency_update=0.05):
     self.arm_left = None
     self.arm_right = None
+    self.frequency_update = frequency_update
     self.cameras = []
 
     # initialize first arm 
@@ -65,6 +66,8 @@ class RobotEnv:
     self.arm_left.move_to_home()
     if self.arm_right is not None:
       self.arm_right.move_to_home()
+    time.sleep(1)
+    
   
   def manipulateGripper(self, key):
       if key == 'a':
@@ -187,7 +190,7 @@ class RobotEnv:
       if self.arm_right is not None:
         action[lfJ+1:lfJ+rtJ+1] = self.arm_right.get_joint_angles()
         action[-1] = self.arm_right.get_gripper_position()
-      time.sleep(0.05)
+      time.sleep(self.frequency_update)
       actions.append(action)
     
     self.arm_left.set_mode_state(0,0)
@@ -215,12 +218,16 @@ class RobotEnv:
       self.arm_left.set_gripper_position(action[lfJ])
       if self.arm_right is not None:
         self.arm_right.set_gripper_position(action[-1])
-      time.sleep(0.05)
+      time.sleep(self.frequency_update)
       obs.append(self.get_observation())
     return obs
 
   def reset(self):
     self.moveToHome()
+    self.arm_left.open_gripper()
+    if self.arm_right is not None:
+      self.arm_right.open_gripper()
+    time.sleep(2)
     return self.get_observation()
     # TODO: reset the environment, clear all errors, print if there were issues previously 
 

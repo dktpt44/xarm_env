@@ -155,9 +155,11 @@ class UfactoryXarm:
             print("Error: something went wrong while setting end effector pose. Code: ", retCode)
     
     def open_gripper(self):
+        self.set_mode_state(0, 0)
         self.set_gripper_position(self.gripper_limit[1])
 
     def close_gripper(self):
+        self.set_mode_state(0, 0)
         self.set_gripper_position(self.gripper_limit[0])
 
     # move to home

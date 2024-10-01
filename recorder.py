@@ -8,7 +8,7 @@ from robot_env import RobotEnv
 # import threading
 # import subprocess
 
-one_ep_len = 100
+one_ep_len = 150
 camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
 
 # camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
@@ -16,6 +16,8 @@ camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
 action_space = 8
 
 # action_space = 15 # for bimanual
+
+frequency_update = 0.1
 
 def check_dir(dir):
   if not os.path.exists(dir):
@@ -45,12 +47,14 @@ def main(args):
   env = RobotEnv(
      {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
      None,
-     [{'name':'cam_left', 'id': 18},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}]
+     [{'name':'cam_left', 'id': 18},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}],
+     frequency_update
      ) # for single arm
   
   print("\nPress enter to move arm to home position.", end=" ")
   inKey = input()
   env.moveToHome()
+  time.sleep(1)
 
   if args['test_cams']:
     print("\nNow press enter to view camera images", end=" ")
@@ -113,6 +117,7 @@ def main(args):
 
         curr_episode_index += 1
         print(f"Episode {curr_episode_index} saved.")
+        env.moveToHome()
         break
 
       elif inKey == 'replay':
@@ -127,6 +132,7 @@ def main(args):
 
       elif inKey == 'no':
         env.moveToHome()
+
         print(f"Episode {curr_episode_index} discarded. Please redo the episode manually first.")
         break
 
