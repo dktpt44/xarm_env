@@ -222,6 +222,21 @@ class RobotEnv:
       obs.append(self.get_observation())
     return obs
 
+  def step(self, action):
+    lfJ = self.arm_left.num_joints
+    rtJ = 0
+    if self.arm_right is not None:
+      rtJ = self.arm_right.num_joints
+
+    self.arm_left.set_joint_angles(action[:lfJ], 25)
+    if self.arm_right is not None:
+      self.arm_right.set_joint_angles(action[lfJ+1:lfJ+rtJ+1], 25)
+    self.arm_left.set_gripper_position(action[lfJ])
+    if self.arm_right is not None:
+      self.arm_right.set_gripper_position(action[-1])
+    # time.sleep(self.frequency_update)
+    return self.get_observation()
+
   def reset(self):
     self.moveToHome()
     self.arm_left.open_gripper()
