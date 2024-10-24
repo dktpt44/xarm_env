@@ -243,6 +243,7 @@ class RobotEnv:
     if self.arm_right is not None:
       self.arm_right.open_gripper()
     time.sleep(2)
+    print("Getting the first image observation.")
     return self.get_observation()
     # TODO: reset the environment, clear all errors, print if there were issues previously 
 

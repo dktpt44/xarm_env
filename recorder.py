@@ -8,7 +8,7 @@ from robot_env import RobotEnv
 # import threading
 # import subprocess
 
-one_ep_len = 150
+one_ep_len = 200
 camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
 
 # camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
@@ -47,7 +47,7 @@ def main(args):
   env = RobotEnv(
      {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
      None,
-     [{'name':'cam_left', 'id': 18},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}],
+     [{'name':'cam_left', 'id': 12},{'name':'cam_top', 'id': 6},{'name':'cam_front', 'id': 0}],
      frequency_update
      ) # for single arm
   

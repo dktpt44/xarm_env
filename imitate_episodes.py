@@ -30,8 +30,8 @@ def main(args):
 
     # TODO: always set these first get task parameters
     dataset_dir = 'data'
-    num_episodes = 62
-    episode_len = 150
+    num_episodes = 50
+    episode_len = 200
     camera_names = ['cam_left', 'cam_top', 'cam_front']
     state_dim = 8
 
@@ -83,9 +83,6 @@ def main(args):
         for ckpt_name, success_rate, avg_return in results:
             print(f'{ckpt_name}: {success_rate=} {avg_return=}')
         print()
-        exit()
-    else:
-        print('error.')
         exit()
 
     train_dataloader, val_dataloader, stats = load_data(dataset_dir, num_episodes, camera_names, batch_size_train, batch_size_val)
@@ -169,7 +166,7 @@ def eval_bc(config, ckpt_name, save_episode=True):
     env = RobotEnv(
      {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
      None,
-     [{'name':'cam_left', 'id': 4},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}],
+     [{'name':'cam_left', 'id': 12},{'name':'cam_top', 'id': 6},{'name':'cam_front', 'id': 0}],
      DT
      ) 
     env_max_reward = 0
@@ -260,7 +257,7 @@ def eval_bc(config, ckpt_name, save_episode=True):
             env.reset() 
 
         if save_episode:
-            save_videos(image_list, DT, video_path=os.path.join(ckpt_dir, f'video{rollout_id}.mp4'))
+            save_videos(image_list, DT, video_path=os.path.join(ckpt_dir, f'v{rollout_id}.mp4'))
 
     success_rate = np.mean(np.array(highest_rewards) == env_max_reward)
     avg_return = np.mean(episode_returns)
