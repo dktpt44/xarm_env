@@ -6,16 +6,11 @@ class UfactoryXarm:
     def __init__(self, ipaddr, nJoints, armName):
         self.ip = ipaddr
         self.arm = None
+
         self.gripper_limit = [0, 0]
         self.home_pose = None
-        self.name = armName
 
-        self.j1_limit = [0, 0]
-        self.j2_limit = [0, 0]
-        self.j3_limit = [0, 0]
-        self.j4_limit = [0, 0]
-        self.j5_limit = [0, 0]
-        self.j6_limit = [0, 0]
+        self.name = armName
 
         self.x_limit = [0, 0]
         self.y_limit = [0, 0]
@@ -74,11 +69,11 @@ class UfactoryXarm:
         if(retCode != 0):
             print("Error: something went wrong while enabling motion. Code: ", retCode)
             return
-        retCode = self.arm.set_position(x=150, speed=200, relative=True, wait=True)
+        retCode = self.arm.set_position(x=100, speed=200, relative=True, wait=True)
         if(retCode != 0):
             print("Error: something went wrong while moving. Code: ", retCode)
             return
-        retCode = self.arm.set_position(x=-150, speed=200, relative=True, wait=True)
+        retCode = self.arm.set_position(x=-100, speed=200, relative=True, wait=True)
         if(retCode != 0):
             print("Error: something went wrong while moving. Code: ", retCode)
             return
@@ -103,12 +98,12 @@ class UfactoryXarm:
         return angles[:self.num_joints]
 
     # set joint angles
-    def set_joint_angles(self, angles, speed):
+    def set_joint_angles(self, angles):
         if self.arm is None:
             print("Error: Cannot set joint positions. Arm not connected!")
             return
         self.clear_errors()
-        retCode = self.arm.set_servo_angle(angle=angles, speed=speed, wait=False, is_radian=True)
+        retCode = self.arm.set_servo_angle(angle=angles, speed=0.35, wait=False, is_radian=True)
         if(retCode != 0):
             print("Error: something went wrong while setting joint angles. Code: ", retCode)
         return retCode
@@ -156,11 +151,11 @@ class UfactoryXarm:
     
     def open_gripper(self):
         self.set_mode_state(0, 0)
-        self.set_gripper_position(self.gripper_limit[1])
+        self.set_gripper_position(1)
 
     def close_gripper(self):
         self.set_mode_state(0, 0)
-        self.set_gripper_position(self.gripper_limit[0])
+        self.set_gripper_position(0)
 
     # move to home
     def move_to_home(self):
@@ -170,8 +165,8 @@ class UfactoryXarm:
             return
         if not self.arm.connected:
             self.arm.connect()
-        self.set_mode_state(6, 0)
-        self.set_joint_angles(self.home_pose, speed=25)
+        self.set_mode_state(0, 0)
+        self.set_joint_angles(self.home_pose)
 
     # robot emergency stop
     def emergency_stop(self):
@@ -185,14 +180,14 @@ class ArmEightFifty(UfactoryXarm):
         super().__init__(ip, dof, name)
 
         self.gripper_limit = [-10, 850]
-        self.home_pose = [0, 0, 0, 0, 0, 0]
+        self.home_pose = [-0.019878, 0.835816, -0.756479, -0.044317, -1.170044, -0.022099]
 
 class ArmXarmSeven(UfactoryXarm):
     def __init__(self, ip, dof, name):
         super().__init__(ip, dof, name)
 
-        self.gripper_limit = [-10, 840]
-        self.home_pose = [0, -0.8725, 0, 0, 0, 0.8725, 0]
+        self.gripper_limit = [-10, 850]
+        self.home_pose = [-0.148351, -0.949384, 0.087334, 1.331548, 0.007085, 1.731512, -0.00870]
  
 
     

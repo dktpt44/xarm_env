@@ -1,6 +1,7 @@
 import argparse
 import os
 import h5py
+import subprocess
 
 # from pynput import keyboard
 import time
@@ -9,13 +10,13 @@ from robot_env import RobotEnv
 # import subprocess
 
 one_ep_len = 200
-camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
+# camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
 
-# camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
+camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
 
-action_space = 8
+# action_space = 8
 
-# action_space = 15 # for bimanual
+action_space = 15 # for bimanual
 
 frequency_update = 0.1
 
@@ -26,7 +27,7 @@ def check_dir(dir):
   else:
     files = os.listdir(dir)
     n_files = len(files)
-    print(f"Found {n_files} episodes in {dir}.")
+    print(f"\nFound {n_files} episodes in {dir}.")
     return n_files
 
 def main(args):
@@ -36,20 +37,21 @@ def main(args):
   epi_start_index = check_dir(user_dir)
   curr_episode_index = epi_start_index
   n_episodes = args['record_n_episodes']
-  print(f"Recording {n_episodes} episodes, storing in: {user_dir} starting from episode: {curr_episode_index}.")
-
-  # env = RobotEnv(
-  #    {'ip':"192.168.1.202",'type':'ArmEightFifty', 'dof': 6, 'name':'Xarm850'}, 
-  #    {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
-  #    [{'name':'cam_left', 'id': 4},{'name':'cam_right', 'id': 18},{'name':'cam_top', 'id': 12},{'name':'cam_front', 'id': 6}]
-  #    )
+  print(f"\nTask: Record {n_episodes} episodes, storing in: {user_dir} starting n: {curr_episode_index}.")
 
   env = RobotEnv(
+     {'ip':"192.168.1.202",'type':'ArmEightFifty', 'dof': 6, 'name':'Xarm850'}, 
      {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
-     None,
-     [{'name':'cam_left', 'id': 12},{'name':'cam_top', 'id': 6},{'name':'cam_front', 'id': 0}],
-     frequency_update
-     ) # for single arm
+     [{'name':'cam_left', 'id': 18},{'name':'cam_right', 'id': 12},{'name':'cam_top', 'id': 2},{'name':'cam_front', 'id': 0}],
+     frequency_update=frequency_update
+     )
+
+  # env = RobotEnv(
+  #    {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
+  #    None,
+  #    [{'name':'cam_left', 'id': 12},{'name':'cam_top', 'id': 6},{'name':'cam_front', 'id': 0}],
+  #    frequency_update
+  #    ) # for single arm
   
   print("\nPress enter to move arm to home position.", end=" ")
   inKey = input()
@@ -67,23 +69,37 @@ def main(args):
     env.testArm()
 
   while (n_episodes + epi_start_index) > curr_episode_index:
-    print(f"\nPress enter to record episode index: {curr_episode_index}, ({curr_episode_index - epi_start_index +1}/{n_episodes})", end=" ")
+    print(f"\nPress enter to record episode index: {curr_episode_index}, ({curr_episode_index - epi_start_index + 1}/{n_episodes})", end=" ")
 
     inKey = input()
+    env.reset()
+
     print("Please wait...")
     actions = env.record_episode(one_ep_len)
+
+    # test whether user wants to play the trajectory
+    print("\n Trajectory recorded. \n Type 'yes' to confirm trajectory, 'no' to discard it and record again.")
+
+    while True:
+      inKey = input()
+      if inKey == 'yes' or inKey == 'no':
+        break
+      else:
+        print("Invalid Input.")
+    
+    if inKey == 'no':
+      print(f"Episode {curr_episode_index} discarded. Please redo the episode manually first.")
+      continue
+
+    print("Confirmed.")
 
     print("\nNow press enter to play the trajectory, while recording camera", end=" ")
     inKey = input()
 
-    first_obs = env.reset()
-    results_obs = env.replay_episode(actions)
+    env.reset()
+    all_obs = env.replay_episode(actions)
 
-    all_obs = [first_obs]
-    all_obs.extend(results_obs)
-
-    print("Replay complete. \n Type 'yes' or 'no' to save or discard the episode. Type 'replay' to replay the episode.")
-
+    print("Replay complete. \n Type 'yes' to save, 'no' to discard and re-record, 'Replay' to replay.")
     while True:
       inKey = input()
     
@@ -118,16 +134,19 @@ def main(args):
         curr_episode_index += 1
         print(f"Episode {curr_episode_index} saved.")
         env.moveToHome()
+        # // create video 
+        vidcmd = f'python visualize_data.py --dataset_dir {user_dir} --episode_idx {curr_episode_index - 1} --frequency_update {frequency_update}'
+        # subprocess.Popen(['gnome-terminal', '--', 'python3', '-c', f'from __main__ import vidcmd; vidcmd()'])
+        subprocess.Popen(['gnome-terminal', '--', 'bash', '-c', vidcmd])
+        # wait for the process to finish 
         break
 
       elif inKey == 'replay':
         print("\nNow press enter to play the trajectory, while recording camera", end=" ")
         inKey = input()
 
-        first_obs = env.reset()
-        results_obs = env.replay_episode(actions)
-        all_obs = [first_obs]
-        all_obs.extend(results_obs)
+        env.reset()
+        all_obs = env.replay_episode(actions)
         print("Replay complete. \n Type 'yes' or 'no' to save or discard the episode. Type 'replay' to replay the episode.")
 
       elif inKey == 'no':
@@ -137,7 +156,7 @@ def main(args):
         break
 
       else:
-        print("Invalid input. Type 'yes' or 'no' to save or discard the episode. Type 'replay' to replay the episode.")
+        print("Invalid input.")
     # out of while loop
 
   

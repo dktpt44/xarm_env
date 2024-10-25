@@ -151,7 +151,6 @@ class RobotEnv:
     obs['images'] = self.get_images()
     return obs
 
-
   # function that records the trajectory of both arms for replaying 
   def record_episode(self, episode_len):
     self.arm_left.arm.motion_enable(True)
@@ -207,14 +206,15 @@ class RobotEnv:
     print("Playing back the recorded trajectory ...")
 
     obs = []
-    for action in actions:
+    for t in tqdm(range(len(actions))):
+      action = actions[t]
       lfJ = self.arm_left.num_joints
       rtJ = 0
       if self.arm_right is not None:
         rtJ = self.arm_right.num_joints
-      self.arm_left.set_joint_angles(action[:lfJ], 25)
+      self.arm_left.set_joint_angles(action[:lfJ])
       if self.arm_right is not None:
-        self.arm_right.set_joint_angles(action[lfJ+1:lfJ+rtJ+1], 25)
+        self.arm_right.set_joint_angles(action[lfJ+1:lfJ+rtJ+1])
       self.arm_left.set_gripper_position(action[lfJ])
       if self.arm_right is not None:
         self.arm_right.set_gripper_position(action[-1])
@@ -228,9 +228,9 @@ class RobotEnv:
     if self.arm_right is not None:
       rtJ = self.arm_right.num_joints
 
-    self.arm_left.set_joint_angles(action[:lfJ], 25)
+    self.arm_left.set_joint_angles(action[:lfJ])
     if self.arm_right is not None:
-      self.arm_right.set_joint_angles(action[lfJ+1:lfJ+rtJ+1], 25)
+      self.arm_right.set_joint_angles(action[lfJ+1:lfJ+rtJ+1])
     self.arm_left.set_gripper_position(action[lfJ])
     if self.arm_right is not None:
       self.arm_right.set_gripper_position(action[-1])
@@ -243,8 +243,7 @@ class RobotEnv:
     if self.arm_right is not None:
       self.arm_right.open_gripper()
     time.sleep(2)
-    print("Getting the first image observation.")
-    return self.get_observation()
+    return
     # TODO: reset the environment, clear all errors, print if there were issues previously 
 
 
