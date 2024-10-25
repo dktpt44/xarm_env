@@ -140,7 +140,6 @@ class RobotEnv:
   def get_images(self):
     image_dict = dict()
     for cam in self.cameras:
-      # allImages.append({'name':cam['name'], 'image':cam['camera'].get_frame()})
       image_dict[cam['name']] = cam['camera'].get_frame()
     return image_dict
 
@@ -200,6 +199,12 @@ class RobotEnv:
     return actions
 
   def replay_episode(self, actions):
+    # reset cam 
+    for i in range(10):
+      dummy = self.get_observation()
+      time.sleep(self.frequency_update)
+
+    # set to playback mode
     self.arm_left.set_mode_state(6,0)
     if self.arm_right is not None:
       self.arm_right.set_mode_state(6,0)
@@ -242,7 +247,7 @@ class RobotEnv:
     self.arm_left.open_gripper()
     if self.arm_right is not None:
       self.arm_right.open_gripper()
-    time.sleep(2)
+    time.sleep(0.5)
     return
     # TODO: reset the environment, clear all errors, print if there were issues previously 
 

@@ -6,7 +6,6 @@ import matplotlib.pyplot as plt
 import argparse
 import cv2
 
-one_ep_len = 100
 camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front']
 
 def load_hdf5(dataset_dir, dataset_name):
