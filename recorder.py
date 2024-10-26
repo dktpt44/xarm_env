@@ -9,7 +9,7 @@ from robot_env import RobotEnv
 # import threading
 # import subprocess
 
-one_ep_len = 200
+one_ep_len = 250
 # camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
 
 camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
@@ -18,7 +18,7 @@ camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
 
 action_space = 15 # for bimanual
 
-frequency_update = 0.1
+frequency_update = 0.04
 
 def check_dir(dir):
   if not os.path.exists(dir):
