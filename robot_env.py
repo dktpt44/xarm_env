@@ -226,6 +226,15 @@ class RobotEnv:
       time.sleep(self.frequency_update)
       obs.append(self.get_observation())
     return obs
+  
+  def prep_for_eval(self):
+    self.arm_left.set_mode_state(6,0)
+    if self.arm_right is not None:
+      self.arm_right.set_mode_state(6,0)
+    
+    self.arm_left.initialize_grippers()
+    if self.arm_right is not None:
+      self.arm_right.initialize_grippers()
 
   def step(self, action):
     lfJ = self.arm_left.num_joints
@@ -240,7 +249,7 @@ class RobotEnv:
     if self.arm_right is not None:
       self.arm_right.set_gripper_position(action[-1])
     # time.sleep(self.frequency_update)
-    return self.get_observation()
+    # return self.get_observation()
 
   def reset(self):
     self.moveToHome()

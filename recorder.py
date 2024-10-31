@@ -9,7 +9,7 @@ from robot_env import RobotEnv
 # import threading
 # import subprocess
 
-one_ep_len = 250
+one_ep_len = 400
 # camera_names = ['cam_left', 'cam_top', 'cam_front'] # for single arm
 
 camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
@@ -18,7 +18,7 @@ camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] # for bimanual
 
 action_space = 15 # for bimanual
 
-frequency_update = 0.04
+frequency_update = 0.05
 
 def check_dir(dir):
   if not os.path.exists(dir):
@@ -49,7 +49,7 @@ def main(args):
   # env = RobotEnv(
   #    {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
   #    None,
-  #    [{'name':'cam_left', 'id': 12},{'name':'cam_top', 'id': 6},{'name':'cam_front', 'id': 0}],
+  #    [{'name':'cam_left', 'id': 18},{'name':'cam_right', 'id': 12},{'name':'cam_top', 'id': 2},{'name':'cam_front', 'id': 0}],
   #    frequency_update
   #    ) # for single arm
   

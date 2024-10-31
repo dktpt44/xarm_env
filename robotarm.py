@@ -35,12 +35,19 @@ class UfactoryXarm:
         if(retCode != 0):
             print("Error: something went wrong while enabling motion. Code: ", retCode)
             return
+        self.initialize_grippers()
+        self.clear_errors()
+
+        print(f"Success: {self.name} initialized!")
+
+    # initialize grippers
+    def initialize_grippers(self):
+        self.clear_errors()
         retCode = self.arm.set_gripper_mode(0)
         if(retCode != 0):
             print("Error: something went wrong while setting mode for the end effector pose. Code: ", retCode)
         self.set_gripper_position(1)
-        self.clear_errors()
-        print(f"Success: {self.name} initialized!")  
+
     
     # method that sets mode and state of the arm 
     def set_mode_state(self, mode_val, state_val):
@@ -145,6 +152,8 @@ class UfactoryXarm:
         if self.arm is None:
             print("Error: Cannot set end effector pose. Arm not connected!")
             return
+        if pose > 200 and pose < 500: # fix for closing the gripper can be removed.
+            pose = 200
         retCode = self.arm.set_gripper_position(pose, speed=speed, wait=False)
         if(retCode != 0):
             print("Error: something went wrong while setting end effector pose. Code: ", retCode)

@@ -16,7 +16,7 @@ from visualize_data import save_videos
 import IPython
 e = IPython.embed
 
-DT = 0.1
+DT = 0.05
 
 def main(args):
     set_seed(1)
@@ -30,9 +30,9 @@ def main(args):
 
     # TODO: always set these first get task parameters
     dataset_dir = 'data'
-    num_episodes = 50
-    episode_len = 200
-    camera_names = ['cam_left', 'cam_top', 'cam_front']
+    num_episodes = 51
+    episode_len = 400
+    camera_names = ['cam_left', 'cam_right', 'cam_top', 'cam_front'] 
     state_dim = 8
 
     # fixed parameters
@@ -150,7 +150,7 @@ def eval_bc(config, ckpt_name, save_episode=True):
     policy = make_policy(policy_class, policy_config)
     loading_status = policy.load_state_dict(torch.load(ckpt_path))
     print(loading_status)
-    policy.cuda()
+    policy.cuda(0)
     policy.eval()
     print(f'Loaded: {ckpt_path}')
     stats_path = os.path.join(ckpt_dir, f'dataset_stats.pkl')
@@ -166,9 +166,9 @@ def eval_bc(config, ckpt_name, save_episode=True):
     env = RobotEnv(
      {'ip':'192.168.1.215', 'type':'ArmXarmSeven', 'dof': 7, 'name': 'Xarm7'}, 
      None,
-     [{'name':'cam_left', 'id': 12},{'name':'cam_top', 'id': 6},{'name':'cam_front', 'id': 0}],
+     [{'name':'cam_left', 'id': 14},{'name':'cam_right', 'id': 12},{'name':'cam_top', 'id': 2},{'name':'cam_front', 'id': 0}],
      DT
-     ) 
+     ) # to fix
     env_max_reward = 0
 
     query_frequency = policy_config['num_queries']
@@ -176,7 +176,7 @@ def eval_bc(config, ckpt_name, save_episode=True):
         query_frequency = 1
         num_queries = policy_config['num_queries']
 
-    max_timesteps = int(max_timesteps * 1.5) # may increase for real-world tasks
+    max_timesteps = int(max_timesteps * 1.1) # may increase for real-world tasks
 
     num_rollouts = 2
     episode_returns = []
@@ -184,6 +184,7 @@ def eval_bc(config, ckpt_name, save_episode=True):
     for rollout_id in range(num_rollouts):
         rollout_id += 0
         env.reset()
+        env.prep_for_eval()
 
 
         ### evaluation loop
@@ -296,7 +297,7 @@ def train_bc(train_dataloader, val_dataloader, config):
     set_seed(seed)
 
     policy = make_policy(policy_class, policy_config)
-    policy.cuda()
+    policy.cuda(0)
     optimizer = make_optimizer(policy_class, policy)
 
     train_history = []
